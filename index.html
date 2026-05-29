@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="FunTime Сапёр — разминируй сектор анархичного сервера. Один неверный клик — подрыв." />
+  <title>FUNTIME.SU // САПЁР</title>
+
+  <!-- Тема применяется до первой отрисовки — без вспышки чужого фона -->
+  <script>
+    (function () {
+      var KEY = 'funtime-minesweeper:theme';
+      var root = document.documentElement;
+      function resolve() {
+        try {
+          var saved = localStorage.getItem(KEY);
+          if (saved === 'light' || saved === 'dark') return saved;
+        } catch (e) {}
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark';
+      }
+      function apply(theme) {
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+      }
+      apply(resolve());
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        function sync() {
+          var light = root.dataset.theme === 'light';
+          btn.setAttribute('aria-pressed', String(light));
+          btn.setAttribute('aria-label', light ? 'Включить тёмную тему' : 'Включить светлую тему');
+        }
+        sync();
+        btn.addEventListener('click', function () {
+          var next = root.dataset.theme === 'light' ? 'dark' : 'light';
+          apply(next);
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          sync();
+        });
+      });
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Атмосферный фон: ночь/день в зависимости от темы -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__sky"></div>
+    <div class="backdrop__stars"></div>
+    <div class="backdrop__glow"></div>
+    <div class="backdrop__vignette"></div>
+    <div class="backdrop__grain"></div>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="https://funtime.su" target="_blank" rel="noopener">
+      <span class="brand__fun">FUN</span><span class="brand__time">TIME.SU</span>
+      <span class="brand__tag">Сапёр</span>
+    </a>
+    <nav class="nav__links">
+      <a class="nav__link" href="https://funtime.su" target="_blank" rel="noopener">Сайт</a>
+      <a class="nav__link" href="https://funtime.wiki" target="_blank" rel="noopener">Вики</a>
+      <a class="nav__link" href="https://discord.gg/funtime" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Включить светлую тему" aria-pressed="false">
+      <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+      </svg>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      </svg>
+    </button>
+    <button id="reset" type="button" class="cta cta--nav">
+      <span class="cta__label">Новая игра</span>
+    </button>
+  </header>
+
+  <main class="layout">
+    <section class="hero">
+      <p class="hero__eyebrow"><span class="hero__spark"></span>Анархия · без пощады</p>
+      <h1 class="hero__title">
+        <span class="hero__line">САПЁР</span>
+        <span class="hero__line hero__line--accent">сектор</span>
+      </h1>
+      <p class="hero__lead">
+        Разминируй поле сервера. Цифра — сколько мин рядом.
+        Один неверный клик — <span class="accent">подрыв</span>.
+      </p>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat__label">Мины</span>
+          <span class="stat__value"><span class="stat__glyph">⚑</span><span id="mine-counter">00</span></span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Время</span>
+          <span class="stat__value"><span id="timer-min">00</span><span class="seg-colon">:</span><span id="timer-sec">00</span></span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Рекорд</span>
+          <span class="stat__value" id="best-time">—:—</span>
+        </div>
+      </div>
+
+      <div class="control">
+        <p class="control__title">Сложность сектора</p>
+        <div id="difficulty" class="difficulty" role="group" aria-label="Уровень сложности"></div>
+
+        <div id="custom-panel" class="custom" hidden>
+          <div class="custom__grid">
+            <label class="custom__field">
+              <span class="custom__label">Ширина</span>
+              <input id="custom-cols" class="custom__input" type="number" min="5" max="40" step="1" value="16" inputmode="numeric" />
+            </label>
+            <label class="custom__field">
+              <span class="custom__label">Высота</span>
+              <input id="custom-rows" class="custom__input" type="number" min="5" max="24" step="1" value="12" inputmode="numeric" />
+            </label>
+            <label class="custom__field">
+              <span class="custom__label">Мины</span>
+              <input id="custom-mines" class="custom__input" type="number" min="1" step="1" value="40" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="custom__foot">
+            <span class="custom__density" id="custom-density">плотность 21%</span>
+            <button id="custom-apply" type="button" class="custom__apply">Создать сектор</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="status" class="status" data-status="ready" role="status" aria-live="polite">
+        <span class="status__dot" aria-hidden="true"></span>
+        <span id="status-label">Ожидание ввода</span>
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head">
+        <span class="panel__title">Минное поле</span>
+        <span class="panel__hint">
+          <span class="hint--pointer">ЛКМ — вскрыть · ПКМ / F — флаг · цифра — аккорд</span>
+          <span class="hint--touch">Тап — вскрыть · удержание — флаг</span>
+        </span>
+      </div>
+      <div class="board-wrap">
+        <div id="board" class="board" role="group" aria-label="Минное поле. Стрелки — перемещение, Enter — вскрыть, F — флаг"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__copy">© 2026 FunTime.su · фанатский мини-проект</p>
+    <p class="footer__disclaimer">Не аффилировано с Mojang AB. Minecraft — товарный знак Mojang.</p>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>

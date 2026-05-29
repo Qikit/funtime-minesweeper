@@ -1,0 +1,1030 @@
+/* ============================================================
+   FUNTIME.SU // САПЁР — в фирменном стиле сайта сервера.
+   Две темы: тёмная (ночь, по умолчанию) и светлая (день).
+   Все цветовые токены переключаются через [data-theme].
+   ============================================================ */
+
+:root {
+  /* ── Структурные токены (не зависят от темы) ── */
+  --grad: linear-gradient(135deg, #f77f00 0%, #e63946 50%, #c41a2a 100%);
+
+  --red: #e63946;
+  --red-bright: #eb0206;
+  --red-deep: #c41a2a;
+  --orange: #f77f00;
+  --green: #5ee07c;
+  --green-deep: #2dc653;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+
+  --font-display: "Russo One", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --stagger-step: 13ms;
+  --mine-rise-step: 24ms;
+
+  --cell-min: 28px; /* пол размера клетки (удобный клик) — ниже не уходим, включаем скролл */
+  --cell-max: 46px; /* потолок размера клетки — крупный сектор без гигантизма на мелких полях */
+  --board-avail: 100%; /* % от ОПРЕДЕЛЁННОЙ ширины .board-wrap (1fr-трек), не от vw */
+  --page-x: clamp(1rem, 3.2vw, 3rem); /* единственный отступ контента от краёв вьюпорта */
+
+  /* ── ТЁМНАЯ тема (по умолчанию) ── */
+  --bg: #0a0a0e;
+  --bg-deep: #08070c;
+
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.62);
+  --faint: rgba(255, 255, 255, 0.32);      /* только декор */
+  --faint-text: rgba(255, 255, 255, 0.6);  /* мелкий текст — проходит WCAG AA */
+
+  --glass: rgba(255, 255, 255, 0.04);
+  --glass-hi: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.08);
+  --hairline: rgba(255, 255, 255, 0.05);
+
+  --nav-bg: rgba(10, 10, 14, 0.55);
+  --panel-bg: rgba(255, 255, 255, 0.03);
+  --panel-bg-solid: rgba(18, 18, 24, 0.94); /* непрозрачный фолбэк для плотных полей (без backdrop-blur) */
+  --panel-shadow: 0 40px 90px -25px rgba(0, 0, 0, 0.7),
+    0 0 60px -20px rgba(230, 57, 70, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Клетки */
+  --cell-a: #1d1d26;
+  --cell-b: #15151b;
+  --cell-border: rgba(255, 255, 255, 0.05);
+  --cell-hover-a: #26262f;
+  --cell-hover-b: #1b1b22;
+  --cell-hover-border: rgba(230, 57, 70, 0.45);
+  --cell-hover-shadow: 0 4px 14px rgba(196, 26, 42, 0.3);
+  --cell-rev-bg: rgba(0, 0, 0, 0.28);
+  --cell-rev-border: rgba(255, 255, 255, 0.03);
+  --cell-rev-inset: inset 0 1px 0 rgba(0, 0, 0, 0.45); /* плоская 1px-кромка, без blur-радиуса (×N дешевле) */
+  --num-shadow: 0 0 4px currentColor; /* мягкий glow, но вчетверо дешевле по растру, чем 10px */
+
+  --mine-cell-bg: radial-gradient(circle at 50% 45%, #2a0608, #140406);
+  --mine-cell-border: rgba(235, 2, 6, 0.3);
+
+  --diff-active-bg: rgba(230, 57, 70, 0.14);
+  --diff-active-border: rgba(230, 57, 70, 0.55);
+  --diff-active-shadow: 0 8px 24px rgba(196, 26, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* Число мин рядом: тёплый ramp золото → красный (зелёный зарезервирован за статусом) */
+  --n1: #d8b25a;
+  --n2: #f0a000;
+  --n3: #f77f00;
+  --n4: #ff7a3c;
+  --n5: #ff5a2c;
+  --n6: #e63946;
+  --n7: #eb0206;
+  --n8: #c41a2a;
+
+  /* Фон */
+  --sky: linear-gradient(180deg, #11132e 0%, #0c0d1c 26%, #0a0709 58%, #0d0608 100%);
+  --glow: radial-gradient(55% 45% at 72% 58%, rgba(230, 57, 70, 0.20), transparent 70%),
+    radial-gradient(40% 38% at 58% 74%, rgba(247, 127, 0, 0.12), transparent 72%),
+    radial-gradient(50% 40% at 30% 30%, rgba(61, 32, 96, 0.16), transparent 75%);
+  --vignette: radial-gradient(125% 115% at 50% 38%, transparent 52%, rgba(0, 0, 0, 0.6) 100%);
+  --stars-opacity: 0.7;
+  --grain-opacity: 0.05;
+}
+
+/* ── СВЕТЛАЯ тема (день) ── */
+:root[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-deep: #ece7df;
+
+  --text: #17161b;
+  --muted: rgba(23, 22, 27, 0.62);
+  --faint: rgba(23, 22, 27, 0.4);
+  --faint-text: rgba(23, 22, 27, 0.72);
+
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-hi: rgba(255, 255, 255, 0.78);
+  --line: rgba(30, 22, 18, 0.12);
+  --hairline: rgba(30, 22, 18, 0.08);
+
+  --nav-bg: rgba(244, 241, 234, 0.72);
+  --panel-bg: rgba(255, 255, 255, 0.62);
+  --panel-bg-solid: rgba(250, 248, 244, 0.96); /* непрозрачный фолбэк для плотных полей */
+  --panel-shadow: 0 30px 80px -28px rgba(70, 35, 30, 0.22),
+    0 0 60px -25px rgba(230, 57, 70, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --cell-a: #ffffff;
+  --cell-b: #e8e2d8;
+  --cell-border: rgba(30, 22, 18, 0.1);
+  --cell-hover-a: #ffffff;
+  --cell-hover-b: #f4eee5;
+  --cell-hover-border: rgba(230, 57, 70, 0.5);
+  --cell-hover-shadow: 0 5px 16px rgba(230, 57, 70, 0.22);
+  --cell-rev-bg: #e6dfd4;
+  --cell-rev-border: rgba(30, 22, 18, 0.06);
+  --cell-rev-inset: inset 0 1px 0 rgba(80, 55, 40, 0.28); /* плоская кромка без blur */
+  --num-shadow: none; /* на светлом свечение цифр выглядит грязно */
+
+  --mine-cell-bg: radial-gradient(circle at 50% 45%, #ffe0d9, #f3c8bf);
+  --mine-cell-border: rgba(196, 26, 42, 0.4);
+
+  --diff-active-bg: rgba(230, 57, 70, 0.1);
+  --diff-active-border: rgba(230, 57, 70, 0.6);
+  --diff-active-shadow: 0 8px 22px rgba(230, 57, 70, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+  /* На светлых клетках нужны тёмные насыщенные цифры */
+  --n1: #9a6b16;
+  --n2: #b5600a;
+  --n3: #c2410c;
+  --n4: #d63a1a;
+  --n5: #d62828;
+  --n6: #c1121f;
+  --n7: #a00510;
+  --n8: #6a040f;
+
+  --sky: linear-gradient(180deg, #dce6f3 0%, #ecefee 42%, #f5ece5 100%);
+  --glow: radial-gradient(55% 45% at 72% 56%, rgba(230, 57, 70, 0.11), transparent 70%),
+    radial-gradient(42% 40% at 56% 74%, rgba(247, 127, 0, 0.09), transparent 72%),
+    radial-gradient(50% 42% at 28% 28%, rgba(120, 150, 200, 0.12), transparent 75%);
+  --vignette: radial-gradient(125% 115% at 50% 42%, transparent 60%, rgba(90, 70, 60, 0.14) 100%);
+  --stars-opacity: 0;
+  --grain-opacity: 0.025;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  transition: background 0.4s var(--ease), color 0.4s var(--ease);
+}
+
+.accent {
+  color: var(--red);
+}
+
+/* ─────────────────── Фон ─────────────────── */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.backdrop > * {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.4s var(--ease), background 0.4s var(--ease);
+}
+
+.backdrop__sky { background: var(--sky); }
+
+.backdrop__stars {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='24' cy='40' r='0.9' opacity='0.8'/%3E%3Ccircle cx='90' cy='18' r='0.6' opacity='0.5'/%3E%3Ccircle cx='160' cy='70' r='1' opacity='0.7'/%3E%3Ccircle cx='230' cy='30' r='0.6' opacity='0.45'/%3E%3Ccircle cx='290' cy='90' r='0.8' opacity='0.6'/%3E%3Ccircle cx='50' cy='130' r='0.7' opacity='0.5'/%3E%3Ccircle cx='130' cy='150' r='0.6' opacity='0.4'/%3E%3Ccircle cx='200' cy='120' r='0.9' opacity='0.65'/%3E%3Ccircle cx='275' cy='160' r='0.6' opacity='0.45'/%3E%3Ccircle cx='30' cy='210' r='0.7' opacity='0.5'/%3E%3Ccircle cx='110' cy='250' r='0.6' opacity='0.4'/%3E%3Ccircle cx='185' cy='220' r='0.8' opacity='0.55'/%3E%3Ccircle cx='250' cy='265' r='0.6' opacity='0.4'/%3E%3Ccircle cx='300' cy='225' r='0.7' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 320px 320px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 60%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 60%);
+  opacity: var(--stars-opacity);
+  animation: twinkle 9s ease-in-out infinite;
+}
+
+.backdrop__glow { background: var(--glow); }
+.backdrop__vignette { background: var(--vignette); }
+
+.backdrop__grain {
+  opacity: var(--grain-opacity);
+  /* normal вместо overlay: overlay — нелокальный блендинг, заставляет читать «фон»
+     и пересчитывать его при каждой перерисовке поля; на 0.05/0.025 разница неотличима */
+  mix-blend-mode: normal;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ─────────────────── Навигация ─────────────────── */
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-right: auto;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+}
+
+.brand__fun { color: var(--text); }
+.brand__time { color: var(--red); }
+
+.brand__tag {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--line);
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav__link {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--r-md);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.nav__link:hover {
+  background: var(--glass-hi);
+  color: var(--text);
+}
+
+/* Переключатель темы */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--glass);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--hairline);
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.theme-toggle:hover {
+  transform: translateY(-2px);
+  background: var(--glass-hi);
+  border-color: var(--cell-hover-border);
+}
+
+.theme-toggle .icon {
+  width: 19px;
+  height: 19px;
+}
+
+[data-theme="dark"] .icon-moon { display: none; }
+[data-theme="light"] .icon-sun { display: none; }
+
+/* ─────────────────── CTA-кнопка (бренд-градиент + shimmer) ─────────────────── */
+
+.cta {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: var(--grad);
+  border-radius: var(--r-md);
+  box-shadow: 0 8px 28px rgba(196, 26, 42, 0.35), 0 2px 8px rgba(247, 127, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.cta--nav {
+  padding: 0.62rem 1.4rem;
+  font-size: 0.86rem;
+}
+
+.cta__label {
+  position: relative;
+  z-index: 1;
+}
+
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.6s var(--ease);
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(196, 26, 42, 0.45), 0 4px 14px rgba(247, 127, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.cta:hover::after { transform: translateX(130%); }
+.cta:active { transform: translateY(0); }
+
+/* ─────────────────── Раскладка ─────────────────── */
+
+.layout {
+  /* Full-bleed: убираем центрирующий кап 1240px — контент во всю ширину вьюпорта.
+     Hero — ограниченный clamp()-трек (не сжимается и не растягивается), поле — fluid 1fr (definite). */
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+  padding: clamp(7rem, 12vh, 9rem) var(--page-x) 3rem;
+  display: grid;
+  grid-template-columns: clamp(20rem, 30vw, 30rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  min-height: 100dvh;
+}
+
+/* ─────────────────── Герой ─────────────────── */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  color: var(--muted);
+}
+
+.hero__spark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 12px rgba(230, 57, 70, 0.7);
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero__line {
+  font-size: clamp(3.2rem, 8vw, 5.6rem);
+  color: var(--text);
+}
+
+.hero__line--accent {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  color: var(--red);
+}
+
+.hero__lead {
+  max-width: 42ch;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ─────────────────── Стат-чипы ─────────────────── */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  max-width: 30rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.85rem 0.9rem;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 1px 0 var(--hairline);
+}
+
+.stat__label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.stat__value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1;
+  white-space: nowrap; /* B3: «—:—» / «12:34» не переносятся на вторую строку */
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__glyph { color: var(--orange); font-size: 0.8em; }
+
+#best-time { white-space: nowrap; letter-spacing: -0.02em; }
+
+#best-time.is-record {
+  color: var(--green);
+  animation: record-pop 0.6s var(--ease);
+}
+
+.seg-colon {
+  display: inline-block;
+  animation: blink 1.1s steps(1, end) infinite;
+}
+
+/* ─────────────────── Управление сложностью ─────────────────── */
+
+.control__title {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  margin-bottom: 0.7rem;
+}
+
+.difficulty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.diff {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 1rem;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 1px 0 var(--hairline);
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease),
+    border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.diff__name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.diff__sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--faint-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.diff:hover {
+  transform: translateY(-2px);
+  background: var(--glass-hi);
+  color: var(--text);
+}
+
+.diff.is-active {
+  color: var(--text);
+  background: var(--diff-active-bg);
+  border-color: var(--diff-active-border);
+  box-shadow: var(--diff-active-shadow);
+}
+
+.diff.is-active .diff__sub { color: var(--red); }
+
+/* Панель кастомного сектора */
+.custom {
+  margin-top: 0.9rem;
+  padding: 1rem;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 1px 0 var(--hairline);
+  animation: custom-in 0.25s var(--ease);
+  max-width: none;
+}
+
+.custom[hidden] { display: none; }
+
+/* B1: в узком hero-рельсе 3 колонки слипались — 2 колонки, МИНЫ во всю ширину */
+.custom__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 0.6rem;
+}
+
+.custom__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.custom__field:last-child { grid-column: 1 / -1; }
+
+.custom__label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.custom__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.4rem;
+  background: var(--glass-hi);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-align: center;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  /* B2: убираем нативные спиннеры — они съедали ширину и обрезали «200»/«950» */
+  -moz-appearance: textfield;
+  appearance: textfield;
+  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.custom__input::-webkit-outer-spin-button,
+.custom__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.custom__input:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.18);
+}
+
+.custom__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.custom__density {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.custom__apply {
+  appearance: none;
+  cursor: pointer;
+  padding: 0.55rem 1.1rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+  color: var(--red);
+  background: var(--diff-active-bg);
+  border: 1px solid var(--diff-active-border);
+  border-radius: var(--r-sm);
+  transition: transform 0.15s var(--ease), background 0.15s var(--ease),
+    color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.custom__apply:hover {
+  transform: translateY(-1px);
+  background: var(--grad);
+  color: #fff;
+  border-color: transparent;
+}
+
+.custom__apply:active { transform: translateY(0); }
+.custom__apply:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+/* ─────────────────── Индикатор состояния ─────────────────── */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.status__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+
+/* ready тоже «онлайн» — приглушённый зелёный, фирменный сигнал готовности */
+.status[data-status="ready"] .status__dot {
+  background: var(--green-deep);
+  box-shadow: 0 0 10px rgba(94, 224, 124, 0.45);
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+.status[data-status="playing"] .status__dot {
+  background: var(--green);
+  box-shadow: 0 0 12px rgba(94, 224, 124, 0.7);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+.status[data-status="playing"] #status-label { color: var(--text); }
+.status[data-status="won"] .status__dot {
+  background: var(--green);
+  box-shadow: 0 0 14px rgba(94, 224, 124, 0.8);
+}
+.status[data-status="won"] #status-label { color: var(--green-deep); }
+.status[data-status="lost"] .status__dot {
+  background: var(--red-bright);
+  box-shadow: 0 0 14px rgba(235, 2, 6, 0.7);
+}
+.status[data-status="lost"] #status-label { color: var(--red); }
+
+/* ─────────────────── Карточка-поле ─────────────────── */
+
+.panel {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 1.8vw, 1.6rem);
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: var(--panel-shadow);
+  transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+
+/* Фирменный штрих: тонкая «активная кромка сектора» бренд-градиентом по верху карточки */
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: clamp(1rem, 4vw, 3rem);
+  right: clamp(1rem, 4vw, 3rem);
+  height: 2px;
+  border-radius: 99px;
+  background: var(--grad);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.panel__title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.panel__hint {
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+  color: var(--faint-text);
+  text-align: right;
+}
+
+.hint--touch { display: none; }
+
+.board-wrap {
+  display: flex;
+  justify-content: safe center;
+  align-items: center;
+  width: 100%; /* определённый content-box → --board-avail:100% резолвится без цикла */
+  overflow-x: auto; /* плотное поле скроллится по горизонтали, а не схлопывается */
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--diff-active-border) transparent;
+}
+.board-wrap::-webkit-scrollbar { height: 8px; }
+.board-wrap::-webkit-scrollbar-thumb { background: var(--diff-active-border); border-radius: 99px; }
+.board-wrap::-webkit-scrollbar-track { background: transparent; }
+
+.board {
+  flex: none; /* флекс-контекст не должен ужимать поле ниже cell-min */
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 3px;
+  container-type: inline-size;
+  margin-inline: auto;
+  /* GAP-AWARE: на «полу» клетка ровно cell-min, а не cell-min−gap.
+     Учитываем (cols−1)*3px зазоров, иначе при cell-min:28 клетка рендерится ~25px. */
+  width: clamp(
+    calc(var(--cols) * var(--cell-min) + (var(--cols) - 1) * 3px),
+    var(--board-avail),
+    calc(var(--cols) * var(--cell-max) + (var(--cols) - 1) * 3px)
+  );
+  transition: box-shadow 0.4s var(--ease);
+  /* perf: поле — собственный compositor-слой, его перерисовки не тянут за собой остальное */
+  isolation: isolate;
+  transform: translateZ(0);
+}
+
+.cell {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--cell-border);
+  border-radius: 5px;
+  padding: 0;
+  /* плоская заливка вместо градиента: на клетке ~30px 2-стоповый градиент почти неотличим,
+     а растрится ×N (до 960) кратно дороже. Стеклянный блик — дешёвой 1px-кромкой. */
+  background: var(--cell-a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: calc(100cqw / var(--cols) * 0.5);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  touch-action: manipulation;
+  contain: layout paint; /* перерисовка/рекалк клетки не выходит за её бокс — важно при масс-флуде */
+  /* background убран из transition: иначе тема-свитч и reveal анимируют градиент ×N */
+  transition: transform 0.1s var(--ease), box-shadow 0.12s var(--ease),
+    border-color 0.12s var(--ease);
+}
+
+.board:not(.board--locked) .cell:not(.cell--revealed):not(.cell--flag):hover {
+  transform: translateY(-1px);
+  background: var(--cell-hover-a);
+  border-color: var(--cell-hover-border);
+  box-shadow: var(--cell-hover-shadow);
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+  z-index: 2;
+}
+
+.cell--revealed {
+  background: var(--cell-rev-bg);
+  border-color: var(--cell-rev-border);
+  box-shadow: var(--cell-rev-inset);
+  cursor: default;
+  transition: none; /* фон/рамка снапаются под прикрытием reveal-анимации, без ×N transition */
+  animation: reveal 0.18s var(--ease) backwards;
+  animation-delay: calc(var(--order, 0) * var(--stagger-step));
+}
+
+.cell--revealed[data-n] { color: var(--cell-number, var(--text)); text-shadow: var(--num-shadow); }
+.cell--revealed[data-n="1"] { --cell-number: var(--n1); }
+.cell--revealed[data-n="2"] { --cell-number: var(--n2); }
+.cell--revealed[data-n="3"] { --cell-number: var(--n3); }
+.cell--revealed[data-n="4"] { --cell-number: var(--n4); }
+.cell--revealed[data-n="5"] { --cell-number: var(--n5); }
+.cell--revealed[data-n="6"] { --cell-number: var(--n6); }
+.cell--revealed[data-n="7"] { --cell-number: var(--n7); }
+.cell--revealed[data-n="8"] { --cell-number: var(--n8); }
+
+/* Флаг */
+.cell--flag::before {
+  content: "⚑";
+  color: var(--orange);
+  font-size: 0.95em;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(247, 127, 0, 0.6));
+  animation: flag-pop 0.18s var(--ease);
+}
+
+.cell--flag-auto::before {
+  color: var(--green-deep);
+  filter: drop-shadow(0 0 6px rgba(94, 224, 124, 0.5));
+  animation: none;
+}
+
+/* Мина */
+.cell--mine {
+  background: var(--mine-cell-bg);
+  border-color: var(--mine-cell-border);
+}
+
+.cell--mine::before {
+  content: "";
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #ff5a4a, var(--red-bright) 60%, var(--red-deep));
+  box-shadow: 0 0 6px rgba(235, 2, 6, 0.6);
+  animation: mine-rise 0.3s var(--ease) backwards;
+  animation-delay: calc(var(--order, 0) * var(--mine-rise-step));
+}
+
+.cell--detonated {
+  background: var(--grad);
+  border-color: rgba(255, 180, 120, 0.5);
+}
+
+.cell--detonated::before {
+  background: #190202;
+  box-shadow: 0 0 22px 6px rgba(255, 90, 60, 0.8);
+  animation: none;
+}
+
+.cell--wrong::after {
+  content: "✕";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--red-deep);
+  font-size: 1.05em;
+}
+
+.board--locked { pointer-events: none; }
+
+.board--detonated {
+  box-shadow: 0 0 50px -6px rgba(235, 2, 6, 0.55);
+  animation: board-shake 0.34s var(--ease);
+}
+
+.board--cleared {
+  box-shadow: 0 0 50px -8px rgba(94, 224, 124, 0.35);
+}
+
+/* ── Плотное поле (>300 клеток): гасим всё, что масштабируется по числу клеток ──
+   Малые поля (Новобранец 81 / Боец 256) сохраняют полный вид: каскад, glow, mine-rise, стекло. */
+.board--dense .cell--revealed { animation: none; }
+.board--dense .cell--revealed[data-n] { text-shadow: none; }
+.board--dense .cell--mine::before { animation: none; }
+
+/* Плотное поле закрывает почти всю карточку — frosted-blur не виден, но дорог:
+   меняем backdrop-blur на непрозрачный фолбэк (бренд-кромка/рамка/тень остаются). */
+.panel--flat {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--panel-bg-solid);
+}
+
+/* ─────────────────── Футер ─────────────────── */
+
+.footer {
+  position: relative;
+  text-align: center;
+  padding: 1.4rem 1rem 1.8rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.footer__copy { font-size: 0.8rem; color: var(--muted); }
+.footer__disclaimer { margin-top: 0.3rem; font-size: 0.7rem; color: var(--faint-text); }
+
+/* ─────────────────── Анимации ─────────────────── */
+
+/* opacity-only: transform:scale ×N клеток промоутит каждую в свой compositor-слой
+   и пере-растрит фон на каждом шаге; чистая opacity — самое дешёвое для GPU */
+@keyframes reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mine-rise {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes flag-pop {
+  from { transform: translateY(-2px) scale(0.7); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes board-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.35; }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+@keyframes record-pop {
+  0% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: var(--stars-opacity); }
+  50% { opacity: calc(var(--stars-opacity) * 0.62); }
+}
+@keyframes custom-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ─────────────────── Фокус для прочих контролов ─────────────────── */
+
+.cta:focus-visible,
+.nav__link:focus-visible,
+.diff:focus-visible,
+.theme-toggle:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* ─────────────────── Адаптив ─────────────────── */
+
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 2rem;
+    padding-top: 6rem;
+  }
+  .hero { align-items: flex-start; }
+  /* full-width стопка: панель тянется на всю ширину, --board-avail:100% от её definite content-box.
+     Огромное поле скроллится внутри .board-wrap; body{overflow-x:hidden} → нет горизонтального скролла страницы. */
+  .panel { justify-self: stretch; width: 100%; max-width: none; }
+}
+
+@media (max-width: 620px) {
+  .nav__links { display: none; }
+  .panel__hint { text-align: left; }
+  .hint--pointer { display: none; }
+  .hint--touch { display: inline; }
+  .stats { max-width: none; }
+  .brand__tag { display: none; }
+}
+
+@media (pointer: coarse) {
+  .hint--pointer { display: none; }
+  .hint--touch { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
